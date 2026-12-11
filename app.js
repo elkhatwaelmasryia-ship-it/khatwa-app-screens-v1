@@ -441,3 +441,186 @@ app.addEventListener('scroll',()=>{
   lastY=y;
 },{passive:true});
 render();
+/* ===== extra screens: exam / live / chat / more ===== */
+if(!state.exam) state.exam={i:2,phase:'quiz',ans:{0:0,1:1,2:0,3:2,4:0,5:3,6:1,7:0}};
+const QUESTIONS=[
+  {q:'في التصادم المرن تمامًا، إيه اللي بيفضل ثابت قبل وبعد التصادم؟',o:['الطاقة الحركية والزخم','الزخم بس','الطاقة الحركية بس','مفيش حاجة بتفضل ثابتة'],c:0},
+  {q:'وحدة قياس الزخم في النظام الدولي هي؟',o:['كجم·م/ث','نيوتن·متر','جول/ثانية','كجم·م/ث²'],c:0},
+  {q:'جسمين متساويين في الكتلة والسرعة اتصدموا تصادم غير مرن تمامًا واتحركوا مع بعض. سرعتهم بعد التصادم؟',o:['صفر','نفس السرعة','ضعف السرعة','نص السرعة'],c:0},
+  {q:'قانون حفظ الزخم بيتحقق في أي نظام؟',o:['مقفول ومعزول','مفتوح دايمًا','لو القوى خارجية كبيرة','لو التصادم مرن بس'],c:0},
+  {q:'الدفع (Impulse) بيساوي؟',o:['التغير في الزخم','التغير في الطاقة','القوة ÷ الزمن','الكتلة × التسارع'],c:0},
+  {q:'في التصادم غير المرن، الطاقة الحركية الكلية؟',o:['بتقل','بتزيد','بتفضل ثابتة','بتتحول لزخم'],c:0},
+  {q:'لو الزخم الكلي قبل التصادم = ١٢ كجم·م/ث، يبقى بعده؟',o:['١٢ كجم·م/ث','صفر','أقل من ١٢','أكبر من ١٢'],c:0},
+  {q:'أي تصادم فيه أقصى فقد للطاقة الحركية؟',o:['غير مرن تمامًا','مرن تمامًا','مرن جزئيًا','مفيش فرق'],c:0},
+  {q:'الزخم كمية؟',o:['متجهة','قياسية','ثابتة دايمًا','بدون وحدة'],c:0},
+  {q:'جسم ساكن اتصدم بجسم متحرك والتحموا. مركز ثقل النظام؟',o:['بيفضل متحرك بنفس سرعة مركز الثقل','بيقف','يرجع لورا','يتحرك أسرع'],c:0}
+];
+function ringPct(pct,label,sub){
+  const C=2*Math.PI*46, on=C*pct/100;
+  return `<div class="ring"><svg width="132" height="132" viewBox="0 0 104 104"><circle class="track" cx="52" cy="52" r="46"/><circle class="val" cx="52" cy="52" r="46" stroke-dasharray="${on.toFixed(1)} 289"/></svg><div class="t"><b>${n(pct)}٪</b><span>${label}</span></div></div>`;
+}
+function screenExam(){
+  const e=state.exam;
+  if(e.phase==='result'){
+    const score=8;
+    return `<div class="screen">
+      ${head('نتيجة الامتحان','امتحان الفصل التالت — التصادمات',{back:false})}
+      <div class="card result">
+        ${ringPct(80,'الدرجة','')}
+        <span class="pill ok" style="margin-top:4px"><span class="d"></span>نجحت</span>
+        <h2>٨ من ١٠ صح</h2>
+        <p>الدرجة النهائية ٨٠٪ · أعلى من درجة النجاح (٥٠٪)</p>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="rows">
+        <div class="row"><div class="ico ok">${ic('check')}</div><div class="row-main"><div class="row-t">إجابات صح</div></div><div class="row-end"><b>${n(8)}</b></div></div>
+        <div class="row"><div class="ico bad">${ic('quiz')}</div><div class="row-main"><div class="row-t">إجابات غلط</div></div><div class="row-end"><b>${n(2)}</b></div></div>
+        <div class="row"><div class="ico warn">${ic('clock')}</div><div class="row-main"><div class="row-t">الوقت اللي خدته</div></div><div class="row-end"><b>${n(8)}:${n(42)}</b></div></div>
+      </div></div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px" data-route="course">${ic('back')} رجوع للكورس</button>
+      <button class="btn btn-block" style="margin-top:8px" data-exphase="review">راجع إجاباتك</button>
+      <p class="tiny muted" style="text-align:center;margin-top:10px">الفصل الرابع اتفتح بعد نجاحك في الامتحان</p>
+    </div>`;
+  }
+  if(e.phase==='review'){
+    const done=Object.keys(e.ans).length;
+    return `<div class="screen">
+      ${head('مراجعة قبل التسليم','امتحان الفصل التالت — التصادمات')}
+      <div class="card">
+        <div class="sec" style="margin:0 0 8px"><h2>أسئلة الامتحان</h2><span class="pill info">${n(done)} من ${n(10)} متجاوب</span></div>
+        <div class="qgrid">${QUESTIONS.map((_,i)=>`<button class="${e.ans[i]!==undefined?'done':''} ${i===e.i?'now':''}" data-exq="${i}">${n(i+1)}</button>`).join('')}</div>
+      </div>
+      <div class="card" style="margin-top:12px"><div class="rows">
+        <div class="row"><div class="ico ok">${ic('check')}</div><div class="row-main"><div class="row-t">متجاوب</div><div class="row-s">تقدر تعدّل أي إجابة قبل التسليم</div></div><div class="row-end"><b>${n(done)}</b></div></div>
+        <div class="row"><div class="ico">${ic('clock')}</div><div class="row-main"><div class="row-t">الوقت الباقي</div></div><div class="row-end"><b>٨:٤٢</b></div></div>
+      </div></div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px" data-exphase="result">${ic('check')} سلّم الامتحان</button>
+      <button class="btn btn-block" style="margin-top:8px" data-exphase="quiz">رجوع للأسئلة</button>
+    </div>`;
+  }
+  const q=QUESTIONS[e.i], a=e.ans[e.i];
+  return `<div class="screen">
+    ${head('امتحان الفصل التالت','التصادمات · ١٠ أسئلة · ١٠ دقايق',{back:false})}
+    <div class="exambar">
+      <span class="pill info">سؤال ${n(e.i+1)} من ${n(10)}</span>
+      <span class="timer">${ic('clock')}<span id="exTimer">٠٨:٤٢</span></span>
+    </div>
+    <div class="qcard">
+      <div class="q-t">${q.q}</div>
+      <div class="opts">
+        ${q.o.map((o,i)=>`<button class="opt ${a===i?'on':''}" data-opt="${i}"><span class="k">${n(i+1)}</span><span>${o}</span></button>`).join('')}
+      </div>
+    </div>
+    <div class="qnav">
+      <button class="btn" data-qprev ${e.i===0?'disabled':''}>السابق</button>
+      <button class="btn" data-qnext ${e.i===9?'disabled':''}>التالي</button>
+    </div>
+    <button class="btn btn-primary btn-block" data-exphase="review">مراجعة وتسليم</button>
+  </div>`;
+}
+function screenLive(){
+  return `<div class="screen" style="padding:0">
+    <div class="livehero">
+      <div style="position:relative;display:flex;align-items:center;justify-content:space-between">
+        <span class="pill live"><span class="d"></span>مباشر الآن</span>
+        <button class="iconbtn" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#fff" data-route="home">${ic('back')}</button>
+      </div>
+      <h2>فيزياء — الحركة الدورانية</h2>
+      <p>م. محمد عبد الغني · حصة مراجعة الفصل التالت</p>
+      <div class="countdown">
+        <div class="cd"><b>٠٠</b><span>ساعة</span></div>
+        <div class="cd"><b>٢٣</b><span>دقيقة</span></div>
+        <div class="cd"><b>١٤</b><span>ثانية</span></div>
+      </div>
+      <button class="livejoin" data-toast="هيتم فتح الحصة">${ic('play')} انضم للحصة</button>
+    </div>
+    <div style="padding:14px 16px 0">
+      <div class="card"><div class="rows">
+        <div class="row"><div class="ico info">${ic('user')}</div><div class="row-main"><div class="row-t">م. محمد عبد الغني</div><div class="row-s">مدرس الفيزياء · ١٢ سنة خبرة</div></div><div class="row-end"><span class="pill ok">متصل</span></div></div>
+        <div class="row"><div class="ico">${ic('clock')}</div><div class="row-main"><div class="row-t">مدة الحصة</div><div class="row-s">بتفتح ١٠ دقايق قبل المعاد</div></div><div class="row-end"><b>٩٠ دقيقة</b></div></div>
+      </div></div>
+      <div class="sec"><h2>الحصة الجاية</h2><button data-route="attendance">الجدول</button></div>
+      <div class="card"><div class="rows">
+        <div class="row"><div class="ico info">${ic('clock')}</div><div class="row-main"><div class="row-t">كيمياء — المركبات العضوية</div><div class="row-s">بكرة ٦:٣٠ م · د. منى السيد</div></div><div class="row-end"><span class="pill info">تذكير</span></div></div>
+      </div></div>
+      <div class="sec"><h2>حصص مسجلة</h2><button data-toast="كل الحصص المسجلة">الكل</button></div>
+      <div class="card"><div class="rows">
+        <div class="row"><div class="ico ok">${ic('play')}</div><div class="row-main"><div class="row-t">التصادمات — الجزء الأول</div><div class="row-s">متاحة · ٥٢ دقيقة</div></div><div class="row-end"><span class="pill ok">مسجلة</span></div></div>
+        <div class="row"><div class="ico ok">${ic('play')}</div><div class="row-main"><div class="row-t">قانون حفظ الزخم</div><div class="row-s">متاحة · ٤٨ دقيقة</div></div><div class="row-end"><span class="pill ok">مسجلة</span></div></div>
+      </div></div>
+    </div>
+  </div>`;
+}
+function screenChat(){
+  const M=[
+    ['them','مساء الخير يا زياد، شفت إنك وقفت عند سؤال التصادم غير المرن؟','٩:١٢ م'],
+    ['me','أيوه يا مستر، مش فاهم إزاي الطاقة بتقل والزخم ثابت','٩:١٤ م'],
+    ['them','الزخم بيتحفظ لأن مفيش قوة خارجية. الطاقة بتتحول حرارة وصوت وتشويه في الجسمين.','٩:١٦ م'],
+    ['me','يعني في التصادم غير المرن تمامًا الطاقة بتضيع كلها؟','٩:١٧ م'],
+    ['them','مش كلها. الجسمين بيتحركوا مع بعض، ففي طاقة حركة لسه موجودة. اللي بيضيع هو الفرق.','٩:١٩ م'],
+    ['me','تمام، فهمت. هحل أسئلة الفصل وأبعتلك','٩:٢٠ م']
+  ];
+  return `<div class="screen">
+    ${head('المدرس','م. محمد عبد الغني · متصل الآن',{back:false,actions:false})}
+    <div class="chatwrap">
+      <div class="chatday">النهاردة</div>
+      ${M.map(([w,t,tm])=>`<div class="bub ${w}">${t}<span class="t">${tm}</span></div>`).join('')}
+    </div>
+    <div class="composer">
+      <input id="chatInput" placeholder="اكتب سؤالك للمدرس..." aria-label="اكتب رسالة">
+      <button class="send" data-send="1" aria-label="ابعت">${ic('chat')}</button>
+    </div>
+  </div>`;
+}
+function screenMore(){
+  return `<div class="screen">
+    ${head('المزيد','كل حاجة تانية في التطبيق')}
+    <div class="sec"><h2>التعلم</h2></div>
+    <div class="card"><div class="rows">
+      <div class="row"><div class="ico info">${ic('play')}</div><div class="row-main"><div class="row-t">الحصص المسجلة</div><div class="row-s">٢ حصة متاحة</div></div><div class="row-end"><span class="ch-caret">${ic('chev')}</span></div></div>
+      <div class="row"><div class="ico">${ic('doc')}</div><div class="row-main"><div class="row-t">تحميلاتي</div><div class="row-s">ملازم وملفات</div></div><div class="row-end"><span class="ch-caret">${ic('chev')}</span></div></div>
+      <div class="row"><div class="ico gold">${ic('star')}</div><div class="row-main"><div class="row-t">نقاطي والأوسمة</div><div class="row-s">٣٤٠ نقطة · باقي ٢٥ لكورس مجاني</div></div><div class="row-end"><span class="ch-caret">${ic('chev')}</span></div></div>
+      <div class="row"><div class="ico info">${ic('chat')}</div><div class="row-main"><div class="row-t">كلّم المدرس</div><div class="row-s">رد في نفس اليوم</div></div><div class="row-end"><button class="btn btn-sm" data-route="chat">افتح</button></div></div>
+    </div></div>
+    <div class="sec"><h2>الحساب</h2></div>
+    <div class="card"><div class="rows">
+      <div class="row"><div class="ico">${ic('wallet')}</div><div class="row-main"><div class="row-t">الاشتراك والباقة</div><div class="row-s">باقة الترم الثاني</div></div><div class="row-end"><button class="btn btn-sm" data-route="payments">افتح</button></div></div>
+      <div class="row"><div class="ico">${ic('bell')}</div><div class="row-main"><div class="row-t">الإشعارات</div><div class="row-s">حصة، امتحان، دفع</div></div><div class="row-end"><span class="pill ok">مفعّلة</span></div></div>
+      <div class="row"><div class="ico">${ic('globe')}</div><div class="row-main"><div class="row-t">اللغة</div><div class="row-s">العربية</div></div><div class="row-end"><span class="ch-caret">${ic('chev')}</span></div></div>
+    </div></div>
+    <div class="sec"><h2>مساعدة</h2></div>
+    <div class="card"><div class="rows">
+      <div class="row"><div class="ico">${ic('quiz')}</div><div class="row-main"><div class="row-t">الأسئلة الشائعة</div></div><div class="row-end"><span class="ch-caret">${ic('chev')}</span></div></div>
+      <div class="row"><div class="ico">${ic('chat')}</div><div class="row-main"><div class="row-t">كلّم الدعم</div><div class="row-s">من ٩ ص لـ ٩ م</div></div><div class="row-end"><span class="ch-caret">${ic('chev')}</span></div></div>
+      <div class="row"><div class="ico bad">${ic('exit')}</div><div class="row-main"><div class="row-t">تسجيل الخروج</div></div><div class="row-end"><span class="ch-caret">${ic('chev')}</span></div></div>
+    </div></div>
+    <p class="tiny muted" style="text-align:center;margin-top:14px">الخطوة أكاديمي · نسخة ١.٠</p>
+  </div>`;
+}
+Object.assign(SCREENS,{exam:screenExam,live:screenLive,chat:screenChat,more:screenMore});
+Object.assign(TITLES,{exam:'الامتحان',live:'الحصة المباشرة',chat:'المدرس',more:'المزيد'});
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-opt],[data-qnext],[data-qprev],[data-exphase],[data-exq],[data-send]');
+  if(!t) return;
+  if(t.dataset.opt!==undefined){state.exam.ans[state.exam.i]=+t.dataset.opt;render();return;}
+  if(t.dataset.qnext!==undefined){state.exam.i=Math.min(9,state.exam.i+1);render();return;}
+  if(t.dataset.qprev!==undefined){state.exam.i=Math.max(0,state.exam.i-1);render();return;}
+  if(t.dataset.exq!==undefined){state.exam.i=+t.dataset.exq;state.exam.phase='quiz';render();return;}
+  if(t.dataset.exphase){state.exam.phase=t.dataset.exphase;render();return;}
+  if(t.dataset.send){
+    const el=document.getElementById('chatInput');
+    if(el&&el.value.trim()){toast('اتبعتت للمدرس');el.value='';}else{toast('اكتب رسالتك الأول');}
+    return;
+  }
+});
+/* countdown timer on the exam screen */
+(function tick(){
+  const el=document.getElementById('exTimer');
+  if(el){
+    const parts=el.textContent.split(':');
+    let s=(+parts[0].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))*60+(+parts[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if(s>0){s--;el.textContent=n(Math.floor(s/60)).padStart(2,'٠')+':'+n(s%60).padStart(2,'٠');}
+  }
+  setTimeout(tick,1000);
+})();
+render();
