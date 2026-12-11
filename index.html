@@ -25,6 +25,10 @@
       <button data-route="payments"><span>المدفوعات</span><small>المتبقي والفواتير</small></button>
       <button data-route="notifications"><span>الإشعارات</span><small>كل التنبيهات</small></button>
       <button data-route="profile"><span>الحساب</span><small>بياناتك ونقاطك</small></button>
+      <button data-route="exam"><span>الامتحان</span><small>عداد وقت ونتيجة</small></button>
+      <button data-route="live"><span>الحصة المباشرة</span><small>انضمام وعد تنازلي</small></button>
+      <button data-route="chat"><span>المدرس</span><small>شات مباشر</small></button>
+      <button data-route="more"><span>المزيد</span><small>كل الإعدادات</small></button>
     </nav>
     <button class="rail-theme" id="themeBtn" type="button">الوضع الداكن</button>
     <p class="rail-note">اضغط على أي شاشة لعرضها في الموبايل</p>
@@ -43,12 +47,10 @@
       </div>
       <div class="app" id="app"></div>
       <nav class="tabbar" id="tabbar">
-        <button data-route="home" class="tab"><svg viewBox="0 0 24 24" class="ti"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.6v-6.2H9.6V21H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
+<button data-route="home" class="tab"><svg viewBox="0 0 24 24" class="ti"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.6v-6.2H9.6V21H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
         <button data-route="course" class="tab"><svg viewBox="0 0 24 24" class="ti"><path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H20v15.4H6.2A2.2 2.2 0 0 0 4 20.6z"/><path d="M4 20.6A2.2 2.2 0 0 1 6.2 18.4H20"/></svg><span>كورساتي</span></button>
-        <button class="tab tab-ai" data-toast="مساعد خطوة جاهز يسألك في أي حاجة" aria-label="مساعد خطوة">
-          <span class="ai-orb">ط</span>
-        </button>
         <button data-route="attendance" class="tab"><svg viewBox="0 0 24 24" class="ti"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v3.4M16 3v3.4"/><path d="m9 14.6 2 2 4-4"/></svg><span>الحضور</span></button>
+        <button data-route="more" class="tab"><svg viewBox="0 0 24 24" class="ti"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg><span>المزيد</span></button>
         <button data-route="profile" class="tab"><svg viewBox="0 0 24 24" class="ti"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c0-3.5 3.2-6 7.2-6s7.2 2.5 7.2 6"/></svg><span>حسابي</span></button>
       </nav>
       <div class="homebar"></div>
